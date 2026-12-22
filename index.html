@@ -127,7 +127,7 @@ svg{display:block}
     <div class="f" id="f-address"><label for="address">Address <small>optional</small></label><textarea id="address" autocomplete="street-address" maxlength="300" placeholder="House no., street, area, city, state, PIN code"></textarea><p class="note" id="locMsg" role="status"></p><div class="err" role="alert"></div></div>
     <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <p id="formMsg" class="warn" role="alert" hidden></p>
-    <button class="btn main" id="submit">Submit</button>
+    <button class="btn main" id="submit">Review &amp; Submit</button>
   </form>
 </main>
 
@@ -488,8 +488,8 @@ $('form').onsubmit=async ev=>{
     else if(r.errors)showErrs(r.errors)
     else if(r.code==='signin'){S.token='';show('start');startMsg('This took a while, so please tap Continue once more. Your details are still here.')}
     else msg('Your details were not saved. Please try again in a minute.');
-  }catch(e){msg('No reply from the server. Check your internet and tap Submit again. Your details are still here.')}
-  b.disabled=false;b.textContent='Submit';
+  }catch(e){msg('No reply from the server. Check your internet and tap Review & Submit again. Your details are still here.')}
+  b.disabled=false;b.textContent='Review & Submit';
 };
 function done(){
   S.pick=false;try{sessionStorage.removeItem('fc')}catch(e){}
