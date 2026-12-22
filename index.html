@@ -209,8 +209,8 @@ function validDate(s){
 function check(d,today){
   const e={}, name=(d.name||'').trim().replace(/\s+/g,' ');
   if(!name) e.name='Please enter your name.';
-  else if(name.length<2||name.length>100||!/^[\p{L}\p{M}][\p{L}\p{M}\u200c\u200d .'’\-]+$/u.test(name)) e.name='Use letters only, at least 2.';
-  if((d.pet||'').trim()&&!/^[\p{L}\p{M}\p{N}\u200c\u200d .'’\-]{1,40}$/u.test(d.pet.trim())) e.pet='Use letters or numbers only, up to 40.';
+  else if(name.length>100) e.name='Please keep the name under 100 characters.';
+  if((d.pet||'').trim().length>40) e.pet='Please keep the pet name under 40 characters.';
   const a=normMobile(d.mobile), b=normMobile(d.mobile2);
   if(!(d.mobile||'').trim()) e.mobile='Please enter your mobile number.';
   else if(!a) e.mobile=/^\+(?!91)/.test(d.mobile)?'This number doesn’t match the country code.':'Enter a 10-digit mobile number.';
