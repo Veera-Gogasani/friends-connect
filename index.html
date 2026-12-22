@@ -55,20 +55,22 @@ svg{display:block}
 .art .lan img{transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #ff9a3c)}
 .lan{animation:rise 9s ease-in-out infinite alternate}.lan:nth-child(2n){animation-duration:12s;animation-delay:-5s}.lan:nth-child(3n){animation-duration:15s;animation-delay:-8s}
 @keyframes rise{from{transform:translateY(7px)}to{transform:translateY(-9px)}}
-#start .scene{height:clamp(320px,56vh,500px)}
+#start .scene{height:clamp(270px,calc(100svh - 372px),500px)}
 #start h1,#thanks .in{text-shadow:0 2px 14px #0b1b4dcc}
 #start .scene .t{position:relative;padding:26px 20px 0;text-align:center}
-#start h1{font-size:clamp(32px,9vw,46px)}
-#start .wrap{padding-block:24px 32px;display:grid;gap:14px;text-align:center}
-#start .lead{font-size:18px}
-#go{font-size:20px;min-height:58px}
+#start h1{font-size:clamp(28px,8.2vw,46px)}
+#start .wrap{padding-block:16px 24px;display:grid;gap:8px;text-align:center}
+#start .lead{font-size:17px;text-wrap:pretty}#start .hi{font-weight:600;font-size:18px}
+#go{font-size:20px;min-height:58px;margin-top:6px}
 .note{font-size:14.5px;color:var(--soft)}
 .warn{color:var(--bad);font-size:15px}
 </style>
 <main id="start">
-  <div class="scene" data-scene><div class="t"><h1>Let’s stay connected</h1></div></div>
+  <div class="scene" data-scene><div class="t"><h1>Let’s Stay Connected!</h1></div></div>
   <div class="wrap">
-    <p class="lead">Hi, this is <span class="own"></span>. I lost my phone contacts. Please share yours with me again. It takes about 20 seconds.</p>
+    <p class="hi">Hi, this is <span class="own"></span>!</p>
+    <p class="lead">I have lost some of my phone contacts, and unfortunately I can’t find everyone’s names in the WhatsApp group. I would love to reconnect with everyone. Please share your updated contact details so I can save them.</p>
+    <p class="hi">It takes just 20 seconds!</p>
     <p id="startMsg" class="warn" role="alert" hidden></p>
     <button class="btn main" id="go" type="button">Continue</button>
     <button class="btn quiet" id="manual" type="button" hidden>Fill it in myself</button>
@@ -102,6 +104,8 @@ svg{display:block}
 .err{color:var(--bad);font-size:15px;margin-top:4px}.err:empty{display:none}
 #hp{position:absolute;left:-9999px}
 #more{margin-bottom:14px}#gMsg:empty{display:none}#gMsg{margin-top:6px}
+.lw{display:flex;justify-content:space-between;align-items:center;gap:10px}.f .wa{display:flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0 -4px;color:#14733c;cursor:pointer}
+.wa input{appearance:none;width:26px;min-height:26px;height:26px;padding:0;margin:0;border:2px solid #14733c;border-radius:8px;background:#fff;cursor:pointer}.wa input:checked{background:#14733c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.8 4.8L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
 #mine{color:var(--royal);font-weight:600;font-size:15.5px;min-height:44px;padding:0 2px}#locMsg{margin-top:4px}#locMsg:empty{display:none}
 </style>
 <main id="formPage" hidden>
@@ -114,7 +118,7 @@ svg{display:block}
     <div id="more"><button type="button" class="btn quiet" id="fromG" hidden>Fill my mobile and birthday from Google</button><p class="note" id="gMsg" role="status"></p></div>
     <div class="f" id="f-name"><label for="name">Full name <em>required</em></label><input id="name" name="name" autocomplete="name" maxlength="100"><div class="err" role="alert"></div></div>
     <div class="f" id="f-pet"><label for="pet">Pet name <small>optional, what friends call you</small></label><input id="pet" autocomplete="nickname" maxlength="40"><div class="err" role="alert"></div></div>
-    <div class="f" id="f-mobile"><label for="mobile">Mobile number <em>required</em></label>
+    <div class="f" id="f-mobile"><div class="lw"><label for="mobile">Mobile number <em>required</em></label><label class="wa" for="onwa">WhatsApp<input type="checkbox" id="onwa" checked></label></div>
       <div class="tel"><button type="button" class="cc" id="cc-mobile"></button><input id="mobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" maxlength="22"></div><button type="button" id="mine" hidden>Get my number</button><div class="err" role="alert"></div></div>
     <div class="f" id="f-mobile2"><label for="mobile2">Second mobile <small>optional</small></label><div class="tel"><button type="button" class="cc" id="cc-mobile2"></button><input id="mobile2" name="tel2" type="tel" inputmode="tel" autocomplete="off" maxlength="22"></div><div class="err" role="alert"></div></div>
     <div class="f" id="f-email"><label for="email">Email <em>required</em></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120"><div class="err" role="alert"></div></div>
@@ -254,7 +258,7 @@ scenes();document.fonts?.ready.then(scenes);
 
 /* ---------- pages, draft ---------- */
 function show(p){page=p;for(const i of ['start','formPage','thanks'])$(i).hidden=i!==p;scenes();scrollTo(0,0)}
-function data(){const d={dob:S.dob,anniv:S.anniv};TEXT.forEach(k=>d[k]=k in CC?whole(k):$(k).value.trim());return d}
+function data(){const d={dob:S.dob,anniv:S.anniv,whatsapp:$('onwa').checked?'yes':'no'};TEXT.forEach(k=>d[k]=k in CC?whole(k):$(k).value.trim());return d}
 /* ---------- country code ---------- */
 function whole(k){
   const v=$(k).value.trim(),c=CC[k];if(!v||/^(\+|00)/.test(v)||c==='91')return v;
@@ -283,6 +287,7 @@ function keep(){try{sessionStorage.fc=JSON.stringify({page,d:data()})}catch(e){}
 function fill(d,force){
   TEXT.forEach(k=>{if(d[k]&&(force||!$(k).value)){if(k in CC)setPhone(k,d[k]);else $(k).value=d[k]}});
   ['dob','anniv'].forEach(k=>{if(d[k]&&(force||!S[k]))S[k]=d[k]});
+  if(d.whatsapp)$('onwa').checked=d.whatsapp==='yes';
   draw();
 }
 const dmy=s=>s.split('-').reverse().join('-');
@@ -293,6 +298,7 @@ function draw(){
   else box.innerHTML='<svg viewBox="0 0 80 80"><circle cx="40" cy="31" r="14" fill="#8fa5e6"/><path d="M12 72Q14 49 40 49T68 72Z" fill="#8fa5e6"/></svg>';
   $('pGoogle').hidden=!S.gPic;
 }
+$('onwa').onchange=keep;
 function byHand(m){if(page!=='start')return;$('startMsg').hidden=true;$('fTitle').textContent='Your details';$('fSub').textContent=m||'Only a few things to fill in.';show('formPage')}
 $('manual').onclick=()=>byHand();
 
