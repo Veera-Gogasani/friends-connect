@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Friends Connect admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<script>
+/* Same two values as in index.html */
+const CONFIG={GOOGLE_CLIENT_ID:"741333367270-rskdcbgnmam8353jvgc8h8lfra0pucqa.apps.googleusercontent.com",SAVE_URL:"https://script.google.com/macros/s/AKfycbwxCYSoXacVKp6tVN1adSy1bgrk6P5AIDUvvyUlgolif8R4LzjgtpkBfb8Yt4EVHp_-Zw/exec"};
+</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+Tammudu+2:wght@600;700&family=Hind+Guntur:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--navy:#0b1b4d;--royal:#2450d6;--gold:#f3b93f;--ink:#111a3a;--soft:#56608a;--line:#c9d0e6;--bad:#b91c1c}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Hind Guntur",system-ui,sans-serif}
+h1,h2{font-family:"Baloo Tammudu 2","Hind Guntur",system-ui,sans-serif;line-height:1.1;margin:0}p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{width:min(100%,1180px);margin:auto;padding:0 18px}
+header{background:var(--navy);color:#fff;padding:20px 0}header h1{font-size:30px}
+.b{min-height:44px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--royal);font-weight:600}
+.b.m{background:var(--royal);color:#fff;border-color:var(--royal)}.b.x{color:var(--bad)}.b[aria-pressed=true]{background:var(--navy);color:#fff}
+#gate{padding:40px 0;display:grid;gap:14px;justify-items:start;max-width:46ch}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));background:#eef2ff}.kpi div{padding:16px 18px}.kpi b{display:block;font-size:32px;line-height:1.1;color:var(--navy)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}
+.bar input{flex:1 1 220px}.bar input,.bar select,.f input,.f textarea{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff}
+.row{display:grid;grid-template-columns:52px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.5fr) minmax(0,1.1fr) auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid #e3e8f5}
+.row img,.row i{width:52px;height:52px;border-radius:50%;object-fit:cover;background:#dfe6fb;display:grid;place-items:center;font-style:normal;font-weight:600;color:var(--royal)}
+.row strong{display:block;font-size:17px}.row small,.row span{display:block;font-size:14.5px;color:var(--soft);overflow-wrap:anywhere}.row .dup{color:var(--bad)}.row a{color:var(--royal)}
+@media(max-width:800px){.row{grid-template-columns:52px minmax(0,1fr) auto}.row>div:nth-of-type(n+2){grid-column:2/4}.row>button{grid-row:1;grid-column:3}}
+#cal h2{font-size:22px;margin:22px 0 4px}#cal .row{grid-template-columns:52px minmax(0,1fr) auto}
+dialog{border:0;border-radius:18px;padding:22px;width:min(94vw,560px);max-height:92vh;color:var(--ink)}dialog::backdrop{background:#0b1b4d99}dialog h2{font-size:24px;margin-bottom:12px}
+.f{display:grid;gap:4px;margin-bottom:12px}.f label{font-weight:600}.f span,#msg,#gmsg{color:var(--bad)}.end{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+</style></head><body>
+<header><div class="w"><h1>Friends Connect admin</h1></div></header>
+<div class="w" id="gate"><p>Only the owner’s Google account can open this page.</p><button class="b m" id="in" type="button">Continue with Google</button><p id="gmsg" role="alert"></p></div>
+<main id="app" hidden>
+<div class="kpi" id="kpi"></div>
+<div class="w">
+<div class="bar"><button class="b" id="tC" aria-pressed="true">Contacts</button><button class="b" id="tE" aria-pressed="false">Birthdays and weddings</button><button class="b" id="again">Refresh</button></div>
+<section id="con"><div class="bar"><input id="q" type="search" placeholder="Search name, mobile or email" aria-label="Search"><select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="name">Name A to Z</option></select><select id="bm" aria-label="Birthday month"><option value="">Birthday: any month</option></select><select id="am" aria-label="Wedding month"><option value="">Wedding: any month</option></select></div>
+<div class="bar"><button class="b" id="xls">Download Excel</button><button class="b" id="csv">Download CSV</button><button class="b" id="vcf">Download phone contacts file</button></div>
+<p id="cnt" role="status"></p><div id="list"></div></section>
+<section id="cal" hidden><div class="bar"><select id="em" aria-label="Month"><option value="">Next 12 months</option></select></div><div id="ev"></div></section>
+</div></main>
+<dialog id="ed" aria-labelledby="edh"><h2 id="edh">Edit contact</h2><form id="ef" method="dialog"></form></dialog>
+<dialog id="del" aria-labelledby="dh"><h2 id="dh">Delete this contact?</h2><p id="dt"></p><div class="end"><button class="b" id="dn" type="button">Keep</button><button class="b x" id="dy" type="button">Delete for ever</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+let token='',rows=[],today='',cur=null,client=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';'),dmy=s=>s?s.split('-').reverse().join('-'):'';
+const call=async b=>(await fetch(CONFIG.SAVE_URL,{method:'POST',body:JSON.stringify({...b,token})})).json();
+const WHY={forbidden:'This Google account is not the owner of Friends Connect.',signin:'Please sign in again.',server:'The Sheet script had a problem. Please try again.'};
+const gate=m=>{$('app').hidden=true;$('gate').hidden=false;$('gmsg').textContent=m};
+if(!CONFIG.GOOGLE_CLIENT_ID||!CONFIG.SAVE_URL){$('in').disabled=true;gate('This page is not set up yet.')}
+else{const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>client=google.accounts.oauth2.initTokenClient({client_id:CONFIG.GOOGLE_CLIENT_ID,scope:'openid email profile',callback:r=>{if(r.access_token){token=r.access_token;load()}},error_callback:()=>gate('Google sign-in was closed.')});s.onerror=()=>gate('Google sign-in could not load.');document.head.append(s)}
+$('in').onclick=()=>client?client.requestAccessToken():gate('Google sign-in is still loading. Please try again.');
+async function load(){
+  try{const r=await call({action:'admin-list'});if(!r.ok)return gate(WHY[r.code]||'Could not load the contacts. Please try again.');rows=r.rows;today=r.today;$('gate').hidden=true;$('app').hidden=false;draw()}
+  catch(e){gate('No reply from the server. Check your internet and try again.')}
+}
+const face=r=>r.photo?`<img src="${esc(r.photo)}" alt="">`:`<i ${r.hasPhoto?`data-p="${esc(r.id)}"`:''}>${esc([...r.name][0])}</i>`;
+/* photos are private files, so each is fetched only when it comes into view */
+const eye=new IntersectionObserver(l=>l.forEach(async e=>{if(!e.isIntersecting)return;eye.unobserve(e.target);const r=rows.find(x=>x.id===e.target.dataset.p);if(!r||r.busy)return;r.busy=true;try{const x=await call({action:'admin-photo',id:r.id});if(x.photo){r.photo=x.photo;document.querySelectorAll('[data-p]').forEach(i=>{if(i.dataset.p===r.id){const m=new Image();m.alt='';m.src=x.photo;i.replaceWith(m)}})}}catch(e){}r.busy=false}));
+const dup=()=>{const n={};rows.forEach(r=>n[r.mobile]=(n[r.mobile]||0)+1);return n};
+function shown(){
+  const q=$('q').value.trim().toLowerCase(),d=q.replace(/\D/g,''),b=$('bm').value,a=$('am').value;
+  const l=rows.filter(r=>(!q||r.name.toLowerCase().includes(q)||r.email.includes(q)||(d.length>2&&(r.mobile+' '+r.mobile2).includes(d)))&&(!b||r.dob.slice(5,7)===b)&&(!a||r.anniv.slice(5,7)===a));
+  return $('sort').value==='name'?l.sort((x,y)=>x.name.localeCompare(y.name)):l;
+}
+function draw(){
+  const n=dup(),ev=events(),l=shown();
+  $('kpi').innerHTML=[['Friends',rows.length],['With mobile',rows.filter(r=>r.mobile).length],['With email',rows.filter(r=>r.email).length],['With photo',rows.filter(r=>r.hasPhoto).length],['Birthdays in 30 days',ev.filter(e=>e.kind==='Birthday'&&e.days<=30).length]].map(([t,v])=>`<div><b>${v}</b>${t}</div>`).join('');
+  $('cnt').textContent=l.length===rows.length?'':l.length+' of '+rows.length+' shown';
+  $('list').innerHTML=l.map(r=>`<div class="row">${face(r)}<div><strong>${esc(r.name)}</strong><small>Joined ${dmy(new Date(new Date(r.created)-0+198e5).toISOString().slice(0,10))}${r.google?', Google':', typed'}</small>${n[r.mobile]>1?'<small class="dup">Same mobile entered twice</small>':''}</div><div><a href="tel:${esc(r.mobile)}">${esc(r.mobile)}</a><span>${esc(r.mobile2)}</span></div><div><span>${esc(r.email)}</span><span>${esc(r.address)}</span></div><div><span>Birthday ${dmy(r.dob)}</span>${r.anniv?`<span>Wedding ${dmy(r.anniv)}</span>`:''}</div><button class="b" data-id="${esc(r.id)}" aria-label="Edit ${esc(r.name)}">Edit</button></div>`).join('')||(rows.length?'<p>No one matches. Clear the search or filters.</p>':'<p>No friends yet. Share your link in WhatsApp to start.</p>');
+  const m=$('em').value;$('ev').innerHTML=(()=>{let h='',last='';for(const e of ev.filter(e=>!m||e.date.slice(5,7)===m)){const k=MON[+e.date.slice(5,7)-1]+' '+e.date.slice(0,4);if(k!==last)h+=`<h2>${last=k}</h2>`;h+=`<div class="row">${face(e.r)}<div><strong>${esc(e.r.name)}</strong><small>${e.kind}, ${dmy(e.date)}, ${e.years} years</small></div><span>${e.days?e.days===1?'Tomorrow':'In '+e.days+' days':'Today'}</span></div>`}return h||'<p>Nothing in this month.</p>'})();
+  document.querySelectorAll('[data-p]').forEach(i=>eye.observe(i));
+}
+function events(){
+  const U=(y,m,d)=>Date.UTC(y,m-1,d),[ty,tm,td]=today.split('-').map(Number),now=U(ty,tm,td),out=[];
+  for(const r of rows)for(const [kind,s] of [['Birthday',r.dob],['Wedding day',r.anniv]])if(s){const [y,m,d]=s.split('-').map(Number),on=t=>m===2&&d===29&&new Date(U(t,2,29)).getUTCMonth()!==1?U(t,2,28):U(t,m,d);let t=ty;if(on(t)<now)t++;out.push({r,kind,date:new Date(on(t)).toISOString().slice(0,10),years:t-y,days:Math.round((on(t)-now)/864e5)})}
+  return out.sort((a,b)=>a.days-b.days);
+}
+for(const i of ['bm','am','em'])$(i).insertAdjacentHTML('beforeend',MON.map((m,k)=>`<option value="${String(k+1).padStart(2,'0')}">${m}</option>`).join(''));
+for(const i of ['q','sort','bm','am','em'])$(i).oninput=draw;
+$('again').onclick=load;
+const tab=c=>{$('con').hidden=!c;$('cal').hidden=c;$('tC').setAttribute('aria-pressed',c);$('tE').setAttribute('aria-pressed',!c)};$('tC').onclick=()=>tab(true);$('tE').onclick=()=>tab(false);
+/* edit, delete */
+const FIELDS=[['name','Full name'],['mobile','Main mobile'],['mobile2','Second mobile'],['email','Email'],['dob','Birthday','date'],['anniv','Wedding day','date'],['address','Address','area']];
+$('list').onclick=e=>{const b=e.target.closest('button[data-id]');if(!b)return;cur=rows.find(r=>r.id===b.dataset.id);
+  $('ef').innerHTML=FIELDS.map(([k,l,t])=>`<div class="f"><label for="e-${k}">${l}</label>${t==='area'?`<textarea id="e-${k}" maxlength="300">${esc(cur[k])}</textarea>`:`<input id="e-${k}" type="${t||'text'}" value="${esc(cur[k])}">`}<span id="x-${k}"></span></div>`).join('')+'<p id="msg" role="alert"></p><div class="end"><button class="b m" id="sv" type="button">Save</button><button class="b" id="cl" type="button">Cancel</button><button class="b x" id="rm" type="button">Delete</button></div>';
+  $('cl').onclick=()=>$('ed').close();$('rm').onclick=()=>{$('ed').close();$('dt').textContent=cur.name+', '+cur.mobile+'. The details and photo are removed and cannot be brought back.';$('del').showModal()};
+  $('sv').onclick=async()=>{$('sv').disabled=true;try{const r=await call({action:'admin-save',id:cur.id,data:Object.fromEntries(FIELDS.map(([k])=>[k,$('e-'+k).value]))});FIELDS.forEach(([k])=>$('x-'+k).textContent=r.errors?.[k]||'');if(r.ok){$('ed').close();await load()}else if(!r.errors)$('msg').textContent=WHY[r.code]||'Not saved. Please try again.'}catch(e){$('msg').textContent='No reply from the server. Not saved.'}$('sv').disabled=false};
+  $('ed').showModal()};
+$('ef').onsubmit=e=>{e.preventDefault();$('sv').click()};
+$('dn').onclick=()=>$('del').close();
+$('dy').onclick=async()=>{$('dy').disabled=true;try{const r=await call({action:'admin-delete',id:cur.id});if(r.ok){$('del').close();await load()}else $('dt').textContent=WHY[r.code]||'Not deleted. Please try again.'}catch(e){$('dt').textContent='No reply from the server. Not deleted.'}$('dy').disabled=false};
+/* downloads: made here in your browser, nothing is sent anywhere */
+const COLS=[['Full name','name'],['Main mobile','mobile'],['Second mobile','mobile2'],['Email','email'],['Birthday','dob'],['Wedding day','anniv'],['Address','address'],['Registered on','created']];
+const sp=v=>v.replace(/^\+91(\d{5})/,'+91 $1 ').replace(/^(\+(?!91)\d{1,3})(\d{7,})$/,'$1 $2');
+function save(name,data,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('csv').onclick=()=>{const c=(k,v)=>{v=k.startsWith('mobile')?sp(v):k==='dob'||k==='anniv'?dmy(v):k==='created'?dmy(v.slice(0,10)):v;if(/^[=@\-\t\r]|^\+(?!\d)/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};save('friends.csv','\ufeff'+[COLS.map(x=>x[0]).join(','),...shown().map(r=>COLS.map(([,k])=>c(k,r[k]||'')).join(','))].join('\r\n'),'text/csv')};
+const vt=s=>String(s).replace(/\\/g,'\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+$('vcf').onclick=()=>save('friends.vcf',shown().map(r=>['BEGIN:VCARD','VERSION:3.0','FN:'+vt(r.name),'N:;'+vt(r.name)+';;;','TEL;TYPE=CELL:'+r.mobile,r.mobile2&&'TEL;TYPE=CELL:'+r.mobile2,'EMAIL:'+vt(r.email),'BDAY:'+r.dob,r.anniv&&'item1.X-ABDATE:'+r.anniv,r.anniv&&'item1.X-ABLabel:_$!<Anniversary>!$_',r.address&&'ADR;TYPE=HOME:;;'+vt(r.address)+';;;;','CATEGORIES:Friends Connect','END:VCARD'].filter(Boolean).join('\r\n')).join('\r\n')+'\r\n','text/vcard');
+$('xls').onclick=()=>save('friends.xlsx',xlsx(shown()),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+function xlsx(list){
+  const X=s=>esc(s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,''),day=s=>Math.round((Date.UTC(...s.slice(0,10).split('-').map((v,i)=>i===1?v-1:+v))-Date.UTC(1899,11,30))/864e5);
+  const cell=(k,v,i,n)=>{const a='ABCDEFGH'[i]+n;return !v?'':['dob','anniv','created'].includes(k)?`<c r="${a}" s="2"><v>${day(v)}</v></c>`:`<c r="${a}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
+  const NS='http://schemas.openxmlformats.org/',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  const sheet=H+`<worksheet xmlns="${NS}spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${[26,18,18,30,14,14,50,14].map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${COLS.map(([t],i)=>`<c r="${'ABCDEFGH'[i]}1" s="1" t="inlineStr"><is><t>${t}</t></is></c>`).join('')}</row>${list.map((r,y)=>`<row r="${y+2}">${COLS.map(([,k],i)=>cell(k,r[k],i,y+2)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:H${list.length+1}"/></worksheet>`;
+  return zip({'[Content_Types].xml':H+`<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels':H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml':H+`<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="Friends" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels':H+`<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml':H+`<styleSheet xmlns="${NS}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="dd\\-mm\\-yyyy"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0B1B4D"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" applyFont="1" applyFill="1"/><xf numFmtId="164" applyNumberFormat="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml':sheet});
+}
+function zip(files){
+  const T=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^n>>>1:n>>>1;return n>>>0}),crc=b=>{let c=~0;for(const x of b)c=T[(c^x)&255]^c>>>8;return ~c>>>0},E=new TextEncoder(),out=[],dir=[];let at=0;
+  const le=(...p)=>{const a=[];for(const [v,n] of p)for(let i=0;i<n;i++)a.push(v/2**(8*i)&255);return new Uint8Array(a)};
+  for(const n in files){const f=E.encode(n),b=E.encode(files[n]),c=crc(b),h=[[20,2],[0x800,2],[0,2],[0,2],[0x5c21,2],[c,4],[b.length,4],[b.length,4],[f.length,2],[0,2]];
+    out.push(le([0x04034b50,4],...h),f,b);dir.push(le([0x02014b50,4],[20,2],...h,[0,2],[0,2],[0,2],[0,4],[at,4]),f);at+=30+f.length+b.length}
+  const size=dir.reduce((s,x)=>s+x.length,0),n=dir.length/2;return new Blob([...out,...dir,le([0x06054b50,4],[0,2],[0,2],[n,2],[n,2],[size,4],[at,4],[0,2])]);
+}
+}
+</script></body></html>
