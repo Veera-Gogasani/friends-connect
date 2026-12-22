@@ -130,6 +130,7 @@ svg{display:block}
   .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.opt,#f-address{grid-column:1/-1}
   .grid .lw{min-height:0}.f .wa{min-height:28px;margin:0}
   #submit{width:min(100%,360px);margin:auto}
+  #thanks .in{max-width:620px}#nam{height:clamp(240px,calc(100svh - 455px),520px)}#thanks .scene .acts{width:min(100%,660px);grid-template-columns:1fr 1fr}#again{grid-column:1/-1}
   dialog{margin:auto;border-radius:22px}
 }
 #mine{color:var(--royal);font-weight:600;font-size:15.5px;min-height:44px;padding:0 2px}#locMsg{margin-top:4px}#locMsg:empty{display:none}
@@ -172,7 +173,12 @@ svg{display:block}
 #thanks .in p{font-size:17px;overflow-wrap:anywhere}#thanks .in .hey{font-size:23px;font-weight:700}#thanks .in .got{font-size:19px;font-weight:700}
 #thanks .tick{width:76px;height:76px;border-radius:50%;background:var(--gold);display:grid;place-items:center;overflow:hidden}
 #thanks .tick img{width:100%;height:100%;object-fit:cover}
-#thanks .in{margin-bottom:150px}@media (max-height:760px) and (orientation:portrait){#thanks .scene{padding-top:3.5vh}#thanks .in{gap:7px}#thanks .in .tick{width:58px;height:58px}#thanks h1{font-size:clamp(32px,10.8vw,50px)}#thanks .in p{font-size:16px}#thanks .in .got{font-size:18px}#thanks .in .hey{font-size:21px}}
+#thanks .scene{padding-top:3.5vh}#thanks .in{gap:7px}#thanks .in .tick{width:58px;height:58px}#thanks .tick svg{width:32px}
+#nam{width:auto;height:clamp(200px,calc(100svh - 520px),440px);max-width:100%;object-fit:contain;margin:2px 0 -14px;filter:drop-shadow(0 0 26px #ff9a3c55);transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){#nam{animation:land 1.5s 1.2s cubic-bezier(.3,.6,.4,1) backwards}}
+@keyframes land{0%{opacity:0;transform:translate(-105vw,-70px) rotate(-16deg) scale(.85)}25%{opacity:1}62%{transform:translate(12px,0) rotate(3deg)}74%{transform:translate(0,0) scale(1.05,.94)}87%{transform:translate(0,-8px) scale(.99,1.02)}100%{transform:none}}
+#thanks .in p{position:relative}
+@media (max-height:760px) and (orientation:portrait){#thanks .in p{font-size:16px}#thanks .in .got{font-size:18px}#thanks .in .hey{font-size:21px}}
 #thanks .acts{position:relative;padding-top:14px;margin-top:auto;width:min(100%,400px);display:grid;gap:10px}
 #thanks .gold{background:var(--gold);color:var(--navy)}
 #thanks .clear{color:#fff;border:1.5px solid #ffffffa0;background:#0b1b4dcc;line-height:1.25}#blog small{display:block;font-weight:500;font-size:min(14.5px,3.9vw);color:#ffd878}
@@ -183,6 +189,7 @@ svg{display:block}
     <canvas id="conf"></canvas>
     <div class="in"><div class="tick" id="tick"><svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#0b1b4d" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 7"/></svg></div>
       <h1 tabindex="-1" id="tTitle" aria-label="Thank You!"><span aria-hidden="true"><span class="w"><i style="--i:0">T</i><i style="--i:1">h</i><i style="--i:2">a</i><i style="--i:3">n</i><i style="--i:4">k</i></span> <span class="w"><i style="--i:5">Y</i><i style="--i:6">o</i><i style="--i:7">u</i><i style="--i:8">!</i></span> <i class="pray">🙏</i></span></h1>
+      <img id="nam" src="namaste.webp" width="668" height="840" alt="Veera with folded hands" loading="eager">
       <p class="hey" id="tName"></p>
       <p class="got">Your details have been successfully received!</p>
       <p>Thank you for taking a moment to share your contact details. Looking forward to staying connected and keeping in touch!</p></div>
@@ -278,14 +285,14 @@ const ME='veera.webp',LANTERN='data:image/webp;base64,UklGRhIKAABXRUJQVlA4WAoAAA
 function scene(box){
   const w=box.clientWidth,h=box.clientHeight;if(!w||!h)return;
   const thanks=!!box.closest('#thanks'),wide=w>h*1.25;
-  const foot=thanks?h-box.querySelector('.acts').offsetTop+6:0, words=thanks?box.querySelector('.in'):null;
-  const tall=thanks?Math.min(h-foot-words.offsetTop-words.offsetHeight-14,w*.95,460):h*.69;
+  const foot=thanks?h-box.querySelector('.acts').offsetTop+6:0;
+  const tall=thanks?0:h*.69;
   const spots=wide?[[.1,.55,1],[.9,.45,1.15],[.22,.3,.6],[.78,.24,.55],[.04,.2,.4],[.97,.14,.35],[.3,.66,.5],[.71,.62,.55]]
     :thanks?[[.09,.55,.95],[.92,.51,1.05],[.05,.3,.4],[.95,.27,.4]]:[[.1,.52,.95],[.91,.47,1.05],[.2,.36,.45],[.8,.33,.45]];
   const k=wide?Math.min(86,h*.17):62;
   box.querySelector('.art')?.remove();
   box.insertAdjacentHTML('afterbegin',`<div class="art" aria-hidden="true">${spots.map(([x,y,s])=>`<div class="lan" style="left:${x*100}%;top:${y*100}%"><img src="${LANTERN}" alt="" width="${k*s}"></div>`).join('')}
-  ${tall<90?'':`<img class="me" src="${ME}" alt="" style="height:${tall}px;bottom:${foot}px">`}<div class="shade" style="height:${foot+Math.max(tall,60)*.3}px;background:linear-gradient(#0a164000,#0a1640 ${thanks?tall*.3:tall*.42}px)"></div></div>`);
+  ${tall<90?'':`<img class="me" src="${ME}" alt="" style="height:${tall}px;bottom:${foot}px">`}<div class="shade" style="height:${foot+(thanks?170:tall*.3)}px;background:linear-gradient(#0a164000,#0a1640 ${thanks?170:tall*.42}px)"></div></div>`);
 }
 const scenes=()=>document.querySelectorAll('[data-scene]').forEach(scene);
 let sw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==sw){sw=innerWidth;scenes()}});
