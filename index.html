@@ -120,6 +120,8 @@ svg{display:block}
 .f .wa input{border-color:#14733c;background-color:#fff}.f .wa input:checked{background-color:#14733c}
 .opt{font-size:20px;border-top:1px solid var(--line);padding-top:18px;margin:4px 0 12px}
 .main{background:linear-gradient(#2f5fe8,#1f47c4);box-shadow:0 6px 18px #2450d640}.btn{transition:transform .1s}.btn:active{transform:scale(.985)}
+.wait{opacity:0;transform:translateY(34px) scale(.97)}.come{animation:come .5s cubic-bezier(.2,.9,.3,1.15) backwards}
+@keyframes come{from{opacity:0;transform:translateY(34px) scale(.97)}}
 @media (min-width:860px){
   #start{display:grid;grid-template-columns:1.15fr 1fr;min-height:100vh;min-height:100svh}
   #start .scene{height:auto;min-height:100%}#start .wrap{align-self:center;width:min(100%,500px);padding:32px;gap:14px}
@@ -284,8 +286,21 @@ let sw=innerWidth;addEventListener('resize',()=>{if(innerWidth!==sw){sw=innerWid
 scenes();document.fonts?.ready.then(scenes);
 
 /* ---------- pages, draft ---------- */
-function show(p){page=p;for(const i of ['start','formPage','thanks'])$(i).hidden=i!==p;scenes();scrollTo(0,0)}
+function show(p){page=p;for(const i of ['start','formPage','thanks'])$(i).hidden=i!==p;scenes();scrollTo(0,0);if(p==='formPage')oneByOne()}
 function data(){const d={dob:S.dob,anniv:S.anniv,whatsapp:$('onwa').checked?'yes':'no'};TEXT.forEach(k=>d[k]=k in CC?whole(k):$(k).value.trim());return d}
+/* ---------- fields come in one by one: the first ones by themselves, the rest while scrolling ---------- */
+let came=false,allIn=()=>{};
+function oneByOne(){
+  if(came)return;came=true;
+  if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const list=[...document.querySelectorAll('#who,#form .f,#form .opt,#submit')],due=new Set();let timer=0;
+  const come=(e,anim)=>{if(!e.classList.contains('wait'))return;due.delete(e);io.unobserve(e);e.classList.remove('wait');if(anim){e.classList.add('come');e.addEventListener('animationend',()=>e.classList.remove('come'),{once:true})}};
+  const next=()=>{timer=0;const e=list.find(x=>due.has(x));if(!e)return;come(e,true);timer=setTimeout(next,210)};
+  const io=new IntersectionObserver(a=>{a.forEach(x=>x.isIntersecting?due.add(x.target):due.delete(x.target));if(!timer)timer=setTimeout(next,60)});
+  allIn=()=>list.forEach(e=>come(e,false));
+  list.forEach(e=>{e.classList.add('wait');io.observe(e)});
+  $('form').addEventListener('focusin',e=>{const b=e.target.closest('.wait');if(b)come(b,true)});
+}
 /* ---------- country code ---------- */
 function whole(k){
   const v=$(k).value.trim(),c=CC[k];if(!v||/^(\+|00)/.test(v)||c==='91')return v;
@@ -499,7 +514,7 @@ async function call(b){
   try{const r=await fetch(CONFIG.SAVE_URL,{method:'POST',body:JSON.stringify(b),signal:stop.signal});return await r.json()}finally{clearTimeout(t)}
 }
 function msg(m){$('formMsg').textContent=m;$('formMsg').hidden=!m}
-function showErrs(e){ORDER.forEach(k=>err(k,e[k]));const k=ORDER.find(k=>e[k]);if(k){$(k).focus({preventScroll:true});$('f-'+k).scrollIntoView({block:'center'})}return !!k}
+function showErrs(e){allIn();ORDER.forEach(k=>err(k,e[k]));const k=ORDER.find(k=>e[k]);if(k){$(k).focus({preventScroll:true});$('f-'+k).scrollIntoView({block:'center'})}return !!k}
 $('form').onsubmit=async ev=>{
   ev.preventDefault();msg('');const d=data();if(showErrs(check(d,today())))return;
   const b=$('submit');b.disabled=true;b.textContent='Sending…';S.id=S.id||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>p2(x.toString(16))).join('');
