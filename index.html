@@ -101,6 +101,7 @@ svg{display:block}
 .bad input,.bad textarea,.bad .pick{border-color:var(--bad);background:#fff6f6}
 .err{color:var(--bad);font-size:15px;margin-top:4px}.err:empty{display:none}
 #hp{position:absolute;left:-9999px}
+#more{margin-bottom:14px}#gMsg:empty{display:none}#gMsg{margin-top:6px}
 #mine{color:var(--royal);font-weight:600;font-size:15.5px;min-height:44px;padding:0 2px}#locMsg{margin-top:4px}#locMsg:empty{display:none}
 </style>
 <main id="formPage" hidden>
@@ -110,7 +111,9 @@ svg{display:block}
       <button type="button" id="photo" aria-label="Change photo"><i id="pic" style="display:contents"></i><span><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0b1b4d" stroke-width="2.4" stroke-linejoin="round"><path d="M3 8h4l2-3h6l2 3h4v11H3z"/><circle cx="12" cy="13" r="3.4"/></svg></span></button>
       <p>Photo is optional</p>
     </div>
+    <div id="more"><button type="button" class="btn quiet" id="fromG" hidden>Fill my mobile and birthday from Google</button><p class="note" id="gMsg" role="status"></p></div>
     <div class="f" id="f-name"><label for="name">Full name <em>required</em></label><input id="name" name="name" autocomplete="name" maxlength="100"><div class="err" role="alert"></div></div>
+    <div class="f" id="f-pet"><label for="pet">Pet name <small>optional, what friends call you</small></label><input id="pet" autocomplete="nickname" maxlength="40"><div class="err" role="alert"></div></div>
     <div class="f" id="f-mobile"><label for="mobile">Mobile number <em>required</em></label>
       <div class="tel"><button type="button" class="cc" id="cc-mobile"></button><input id="mobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" maxlength="22"></div><button type="button" id="mine" hidden>Get my number</button><div class="err" role="alert"></div></div>
     <div class="f" id="f-mobile2"><label for="mobile2">Second mobile <small>optional</small></label><div class="tel"><button type="button" class="cc" id="cc-mobile2"></button><input id="mobile2" name="tel2" type="tel" inputmode="tel" autocomplete="off" maxlength="22"></div><div class="err" role="alert"></div></div>
@@ -203,6 +206,7 @@ function check(d,today){
   const e={}, name=(d.name||'').trim().replace(/\s+/g,' ');
   if(!name) e.name='Please enter your name.';
   else if(name.length<2||name.length>100||!/^[\p{L}\p{M}][\p{L}\p{M}\u200c\u200d .'’\-]+$/u.test(name)) e.name='Use letters only, at least 2.';
+  if((d.pet||'').trim()&&!/^[\p{L}\p{M}\p{N}\u200c\u200d .'’\-]{1,40}$/u.test(d.pet.trim())) e.pet='Use letters or numbers only, up to 40.';
   const a=normMobile(d.mobile), b=normMobile(d.mobile2);
   if(!(d.mobile||'').trim()) e.mobile='Please enter your mobile number.';
   else if(!a) e.mobile=/^\+(?!91)/.test(d.mobile)?'This number doesn’t match the country code.':'Enter a 10-digit mobile number.';
@@ -224,8 +228,8 @@ function check(d,today){
 const $=i=>document.getElementById(i), DEMO=!CONFIG.GOOGLE_CLIENT_ID||!CONFIG.SAVE_URL;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], p2=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())};
-const TEXT=['name','mobile','mobile2','email','address'], CC={mobile:'91',mobile2:'91'},
-  LAND=[['🇮🇳','91','India'],['🇺🇸','1','USA, Canada'],['🇬🇧','44','United Kingdom'],['🇦🇪','971','UAE'],['🇸🇦','966','Saudi Arabia'],['🇶🇦','974','Qatar'],['🇰🇼','965','Kuwait'],['🇸🇬','65','Singapore'],['🇦🇺','61','Australia'],['🇩🇪','49','Germany'],['🇲🇾','60','Malaysia'],['','','Other country']], ORDER=['name','mobile','mobile2','email','dob','anniv','address'];
+const TEXT=['name','pet','mobile','mobile2','email','address'], CC={mobile:'91',mobile2:'91'},
+  LAND=[['🇮🇳','91','India'],['🇺🇸','1','USA, Canada'],['🇬🇧','44','United Kingdom'],['🇦🇪','971','UAE'],['🇸🇦','966','Saudi Arabia'],['🇶🇦','974','Qatar'],['🇰🇼','965','Kuwait'],['🇸🇬','65','Singapore'],['🇦🇺','61','Australia'],['🇩🇪','49','Germany'],['🇲🇾','60','Malaysia'],['','','Other country']], ORDER=['name','pet','mobile','mobile2','email','dob','anniv','address'];
 let S={dob:'',anniv:'',token:'',gPic:'',photo:'',pick:false,photoData:'',id:''}, page='start';
 document.querySelectorAll('.own').forEach(e=>e.textContent=CONFIG.OWNER);
 $('demo').hidden=!DEMO;
@@ -293,30 +297,58 @@ function byHand(m){if(page!=='start')return;$('startMsg').hidden=true;$('fTitle'
 $('manual').onclick=()=>byHand();
 
 /* ---------- errors ---------- */
-function err(k,m){$('f-'+k).classList.toggle('bad',!!m);$('f-'+k).querySelector('.err').textContent=m||'';if(k in {name:1,mobile:1,mobile2:1,email:1,address:1})$(k).setAttribute('aria-invalid',!!m)}
+function err(k,m){$('f-'+k).classList.toggle('bad',!!m);$('f-'+k).querySelector('.err').textContent=m||'';if(TEXT.includes(k))$(k).setAttribute('aria-invalid',!!m)}
 TEXT.forEach(k=>{
   $(k).addEventListener('blur',()=>{if($(k).value.trim()){const e=check(data(),today());err(k,e[k]);if(k==='mobile'&&$('mobile2').value)err('mobile2',e.mobile2)}});
   $(k).addEventListener('input',()=>{err(k,'');keep()});
 });
 
 /* ---------- Google sign-in ---------- */
-function signedIn(c,token){
+function signedIn(c,token,all){
   if(page!=='start')return;
   S.token=token;S.gPic=c.picture||'';if(S.gPic&&!S.photo)S.photo='google';
   $('startMsg').hidden=true;$('fTitle').textContent='Hi '+(c.given_name||c.name||'friend');$('fSub').textContent='Your name, email and photo are filled in. Check them, add the rest and submit.';
   fill({name:c.name,email:c.email});show('formPage');keep();
-  if(!DEMO)S.load=call({action:'load',token}).then(r=>{if(r.ok&&r.data&&page==='formPage'){const g=$('name').value===c.name;if(g&&r.data.name)$('name').value=r.data.name;if($('email').value===c.email&&r.data.email)$('email').value=r.data.email;fill(r.data);$('fSub').textContent='Welcome back. Your saved details are here to update.'}}).catch(()=>{});
+  if(DEMO)tell(fillGoogle(SAMPLE));else{$('fromG').hidden=all;$('gMsg').textContent=all?'Getting your mobile number and birthday from Google…':''}
+  if(!DEMO)S.load=call({action:'load',token}).then(r=>{if(r.ok&&r.data&&page==='formPage'){const g=$('name').value===c.name;if(g&&r.data.name)$('name').value=r.data.name;if($('email').value===c.email&&r.data.email)$('email').value=r.data.email;fill(r.data);$('fSub').textContent='Welcome back. Your saved details are here to update.'}}).catch(()=>{}).then(()=>people(token)).then(o=>{const x=fillGoogle(o);if(all||x.got.length)tell(x)}).catch(()=>{$('gMsg').textContent=''});
 }
+/* Birthday, mobile and nickname live in the Google profile. The friend allows it in Google's window after tapping Continue.
+   If they don't allow it, only what they made public is filled. A Google account has no wedding day. */
+async function people(token){
+  const r=await fetch('https://people.googleapis.com/v1/people/me?personFields=birthdays,phoneNumbers,nicknames',{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)throw new Error('people '+r.status);return r.json();
+}
+function fillGoogle(o){
+  const got=[],b=(o.birthdays||[]).map(x=>x.date).filter(Boolean),d=b.find(x=>x.year)||b[0];let half='';
+  const n=[...new Set((o.phoneNumbers||[]).map(x=>normMobile(x.canonicalForm||x.value)).filter(Boolean))];
+  if(n.length&&!$('mobile').value){setPhone('mobile',n[0]);err('mobile','');got.push('mobile number');if(n[1]&&!$('mobile2').value)setPhone('mobile2',n[1])}
+  if(d&&d.year&&!S.dob){const v=d.year+'-'+p2(d.month)+'-'+p2(d.day);if(validDate(v)&&v<'2015-01-01'){S.dob=v;err('dob','');got.push('birthday')}}
+  else if(d&&!d.year&&!S.dob)half=' Google has your birthday without the year, so please choose it.';
+  const k=(o.nicknames||[]).map(x=>x.value).find(Boolean);if(k&&!$('pet').value){$('pet').value=k.slice(0,40);got.push('pet name')}
+  draw();keep();if($('mobile').value&&S.dob)$('fromG').hidden=true;return {got,half};
+}
+const SAMPLE={birthdays:[{date:{year:1990,month:1,day:5}}],phoneNumbers:[{canonicalForm:'+919876543210'}],nicknames:[{value:'Ravi'}]},say=m=>$('gMsg').textContent=m;
+function tell({got,half}){
+  const miss=[!$('mobile').value&&'mobile number',!S.dob&&!half&&'birthday'].filter(Boolean).join(' or ');
+  say((got.length?'Filled from Google: '+got.join(', ')+'. Please check. ':'')+(miss?'Your Google account has no '+miss+' saved, so please fill it in below.':'')+half);
+}
+/* Shown only if the friend did not tick birthday and phone number in Google's window. */
+$('fromG').onclick=()=>{
+  const no=()=>say('Nothing was taken from Google. Please fill in below.');if(!tokens)return no();
+  google.accounts.oauth2.initTokenClient({client_id:CONFIG.GOOGLE_CLIENT_ID,include_granted_scopes:true,login_hint:$('email').value,scope:SCOPES,
+    callback:async r=>{if(!r.access_token)return no();say('Getting your details…');try{tell(fillGoogle(await people(r.access_token)))}catch(e){no()}},error_callback:no}).requestAccessToken();
+};
 function startMsg(m){$('startMsg').textContent=m;$('startMsg').hidden=false}
 /* One button. Google's own window asks which account to use. If it is closed or can't open, the empty form opens. */
 let tokens=null,gFail=DEMO;
+const EXTRA=['birthday','phonenumbers'].map(x=>`https://www.googleapis.com/auth/user.${x}.read`),SCOPES='openid email profile '+EXTRA.join(' ');
 const NOGOOGLE='Google details didn’t come through. Please fill in the form.';
 if(!DEMO){
   const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.async=true;
-  s.onload=()=>{tokens=google.accounts.oauth2.initTokenClient({client_id:CONFIG.GOOGLE_CLIENT_ID,scope:'openid email profile',
+  s.onload=()=>{tokens=google.accounts.oauth2.initTokenClient({client_id:CONFIG.GOOGLE_CLIENT_ID,include_granted_scopes:true,scope:SCOPES,
     callback:async r=>{
       if(!r.access_token)return byHand(NOGOOGLE);
-      try{const u=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}});if(!u.ok)throw 0;signedIn(await u.json(),r.access_token)}catch(e){byHand(NOGOOGLE)}
+      try{const u=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+r.access_token}});if(!u.ok)throw 0;signedIn(await u.json(),r.access_token,EXTRA.every(x=>(r.scope||'').includes(x)))}catch(e){byHand(NOGOOGLE)}
     },error_callback:()=>byHand(NOGOOGLE)})};
   s.onerror=()=>gFail=true;
   document.head.append(s);
