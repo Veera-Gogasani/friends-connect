@@ -135,7 +135,7 @@ svg{display:block}
   #thanks .in{max-width:620px}#nam{height:clamp(240px,calc(100svh - 455px),520px)}#thanks .scene .acts{width:min(100%,660px);grid-template-columns:1fr 1fr}#again{grid-column:1/-1}
   dialog{margin:auto;border-radius:22px}
 }
-#mine{color:var(--royal);font-weight:600;font-size:15.5px;min-height:44px;padding:0 2px}#locMsg{margin-top:4px}#locMsg:empty{display:none}
+#locMsg{margin-top:4px}#locMsg:empty{display:none}
 </style>
 <main id="formPage" hidden>
   <header><div class="wrap"><h1 id="fTitle">Check and submit</h1><p id="fSub">Change anything that isn’t right.</p></div></header>
@@ -148,7 +148,7 @@ svg{display:block}
     <div class="grid">
     <div class="f" id="f-name"><label for="name">Full name <em>required</em></label><input id="name" name="name" autocomplete="name" maxlength="100"><div class="err" role="alert"></div></div>
     <div class="f" id="f-mobile"><div class="lw"><label for="mobile">Mobile number <em>required</em></label><label class="wa" for="onwa">WhatsApp<input type="checkbox" id="onwa" checked></label></div>
-      <div class="tel"><button type="button" class="cc" id="cc-mobile"></button><input id="mobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" maxlength="22"></div><button type="button" id="mine" hidden>Get my number</button><div class="err" role="alert"></div></div>
+      <div class="tel"><button type="button" class="cc" id="cc-mobile"></button><input id="mobile" name="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="10-digit number" maxlength="22"></div><div class="err" role="alert"></div></div>
     <div class="f" id="f-dob"><span class="lab" id="l-dob">Birthday <em>required</em> <small>the date you celebrate</small></span><button type="button" class="pick empty" id="dob" aria-labelledby="l-dob dob"></button><div class="err" role="alert"></div></div>
     <div class="f" id="f-email"><label for="email">Email <em>required</em></label><input id="email" name="email" type="email" autocomplete="email" maxlength="120"><div class="err" role="alert"></div></div>
     <h2 class="opt">If you like, add more</h2>
@@ -441,22 +441,8 @@ $('go').onclick=async()=>{
   const b=$('go');b.disabled=true;
   for(let i=0;i<30&&!tokens&&!gFail;i++)await new Promise(r=>setTimeout(r,100));
   b.disabled=false;if(!tokens)return byHand(NOGOOGLE);
-  tokens.requestAccessToken(half?{scope:PHONE,login_hint:half.c.email,prompt:''}:{});
+  tokens.requestAccessToken(half?{scope:PHONE,login_hint:half.c.email,prompt:''}:{prompt:''});      // '': no account list when the phone has one Google account
   setTimeout(()=>$('manual').hidden=false,4000);       // a way on if Google's window never answers
-};
-
-/* ---------- number from the friend's own saved contact (Chrome on Android): first is main, second is second ---------- */
-const picker='contacts' in navigator&&window.top===window&&typeof navigator.contacts.select==='function';
-$('mine').hidden=!(picker||DEMO);if(picker&&!DEMO)$('mine').textContent='Get my number (choose your own name)';
-function useNumbers(list){
-  const n=[...new Set(list.map(normMobile).filter(Boolean))];
-  if(!n.length)return err('mobile','No mobile number found there. Please type it.');
-  setPhone('mobile',n[0]);err('mobile','');if(n[1]){setPhone('mobile2',n[1]);err('mobile2','')}keep();
-}
-$('mine').onclick=async()=>{
-  if(!picker||DEMO)return useNumbers(['98765 43210','+91 91234 56780']);
-  try{const [c]=await navigator.contacts.select(['tel'],{multiple:false});if(c)useNumbers(c.tel||[])}
-  catch(e){err('mobile','Couldn’t open your contacts. Please type the number.')}
 };
 
 /* ---------- current address: asked once, when the address box comes into view ---------- */

@@ -19,7 +19,6 @@ I lost many of my phone contacts. In a WhatsApp group, numbers without names don
 **For friends (the form)**
 - ⚡ **Continue with Google** fills in name, email and photo. With permission, it also reads the birthday, mobile number and nickname once.
 - ✍️ **Fill it in myself**: works without Google sign-in too.
-- 📱 **Get my number** picks the friend's own number from their phone contacts, on supported Android phones.
 - ✅ **WhatsApp tick**, country-code picker with flags, and an optional second mobile.
 - 🎂 **Birthday is required**: the date they actually celebrate. Wedding day, pet name and address are optional.
 - 📍 **Address fills in automatically** from the current location, through OpenStreetMap, if the friend allows it. It can be edited before submitting.
