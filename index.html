@@ -113,6 +113,10 @@ svg{display:block}
 .lw{display:flex;justify-content:space-between;align-items:center;gap:10px}.f .wa{display:flex;align-items:center;gap:8px;min-height:44px;margin:-8px 0 -4px;color:#14733c;cursor:pointer}
 .wa input{appearance:none;width:26px;min-height:26px;height:26px;padding:0;margin:0;border:2px solid #14733c;border-radius:8px;background:#fff;cursor:pointer}.wa input:checked{background:#14733c url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.8 4.8L19 7.5'/%3E%3C/svg%3E") center/20px no-repeat}
 #formPage{background:#eef2fc;min-height:100vh;min-height:100svh}
+#bar{position:sticky;bottom:0;z-index:3;margin:0 -18px -20px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 24px 24px;box-shadow:0 -8px 24px #0b1b4d1a}
+#form:has(input:focus,textarea:focus) #bar{position:static}
+#sum{font-size:15px;font-weight:600;color:#14733c;text-align:center;margin-bottom:8px}#sum.miss{color:#3a4675}#sum:empty{display:none}
+html{scroll-padding-bottom:130px}
 #formPage header{background:linear-gradient(#0b1b4dd9,#0b1b4df2),#0b1b4d url(sky.jpg) center 30%/cover;border-bottom:3px solid var(--gold);padding:24px 0 62px}
 #formPage h1{font-size:31px}
 #form{background:#fff;border-radius:24px;margin-top:-40px;padding:0 18px 20px;position:relative;width:min(100% - 20px,520px);box-shadow:0 14px 40px #0b1b4d1f}
@@ -131,7 +135,7 @@ svg{display:block}
   #form,#formPage header .wrap{width:min(100% - 40px,820px)}#form{padding:6px 32px 28px}#formPage header .wrap{padding:0 32px}
   .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.opt,#f-address{grid-column:1/-1}
   .grid .lw{min-height:0}.f .wa{min-height:28px;margin:0}
-  #submit{width:min(100%,360px);margin:auto}
+  #submit{width:min(100%,360px);margin:auto}#bar{margin:0 -32px -28px;padding:12px 32px 18px}
   #thanks .in{max-width:620px}#nam{height:clamp(240px,calc(100svh - 455px),520px)}#thanks .scene .acts{width:min(100%,660px);grid-template-columns:1fr 1fr}#again{grid-column:1/-1}
   dialog{margin:auto;border-radius:22px}
 }
@@ -158,8 +162,8 @@ svg{display:block}
     <div class="f" id="f-address"><label for="address">Address <small>optional</small></label><textarea id="address" autocomplete="street-address" maxlength="300" placeholder="House no., street, area, city, state, PIN code"></textarea><p class="note" id="locMsg" role="status"></p><div class="err" role="alert"></div></div>
     </div>
     <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p id="formMsg" class="warn" role="alert" hidden></p>
-    <button class="btn main" id="submit">Review &amp; Submit</button>
+    <div id="bar"><p id="formMsg" class="warn" role="alert" hidden></p><p id="sum" role="status"></p>
+    <button class="btn main" id="submit">Review &amp; Submit</button></div>
   </form>
 </main>
 
@@ -308,7 +312,7 @@ let came=false,allIn=()=>{};
 function oneByOne(){
   if(came)return;came=true;
   if(!('IntersectionObserver' in window)||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
-  const list=[...document.querySelectorAll('#who,#form .f,#form .opt,#submit')],due=new Set();let timer=0;
+  const list=[...document.querySelectorAll('#who,#form .f,#form .opt,#bar')],due=new Set();let timer=0;
   const come=(e,anim)=>{if(!e.classList.contains('wait'))return;due.delete(e);io.unobserve(e);e.classList.remove('wait');if(anim){e.classList.add('come');e.addEventListener('animationend',()=>e.classList.remove('come'),{once:true})}};
   const next=()=>{timer=0;const e=list.find(x=>due.has(x));if(!e)return;come(e,true);timer=setTimeout(next,210)};
   const io=new IntersectionObserver(a=>{a.forEach(x=>x.isIntersecting?due.add(x.target):due.delete(x.target));if(!timer)timer=setTimeout(next,60)});
@@ -340,7 +344,13 @@ for(const k in CC){
     $('ccDlg').showModal();
   };
 }
-function keep(){try{sessionStorage.fc=JSON.stringify({page,d:data()})}catch(e){}}
+/* one line above the button: what is still missing, or that everything is in */
+function sum(){
+  const m=[!$('name').value.trim()&&'name',!$('mobile').value.trim()&&'mobile number',!S.dob&&'birthday',!$('email').value.trim()&&'email'].filter(Boolean),e=$('sum');
+  const t=m.length?'Still needed: '+m.join(', '):$('address').value.trim()?'All filled, with your address. Please check once.':'All filled. Please check once.';
+  if(e.textContent!==t)e.textContent=t;e.classList.toggle('miss',!!m.length);
+}
+function keep(){sum();try{sessionStorage.fc=JSON.stringify({page,d:data()})}catch(e){}}
 function fill(d,force){
   TEXT.forEach(k=>{if(d[k]&&(force||!$(k).value)){if(k in CC)setPhone(k,d[k]);else $(k).value=d[k]}});
   ['dob','anniv'].forEach(k=>{if(d[k]&&(force||!S[k]))S[k]=d[k]});
@@ -356,7 +366,7 @@ function draw(){
   $('pGoogle').hidden=!S.gPic;
 }
 $('onwa').onchange=keep;
-function byHand(m){if(page!=='start')return;$('startMsg').hidden=true;$('fTitle').textContent='Your details';$('fSub').textContent=m||'Only four things are needed.';show('formPage')}
+function byHand(m){if(page!=='start')return;$('startMsg').hidden=true;$('fTitle').textContent='Your details';$('fSub').textContent=m||'Only four things are needed.';show('formPage');sum()}
 $('manual').onclick=()=>half?skip():byHand();
 
 /* ---------- errors ---------- */
@@ -384,7 +394,7 @@ function signedIn(c,token,may={},more=token){
     for(const k of ['mobile','mobile2','pet'])if(auto?.set[k]&&$(k).value===auto.set[k]&&d[k])$(k).value='';
     if(auto?.set.dob&&S.dob===auto.set.dob&&d.dob)S.dob='';
     fill(d);$('gMsg').textContent='';$('fSub').textContent='Welcome back. Your saved details are here to update.'});
-  S.load=Promise.all([g,l]);
+  S.load=Promise.all([g,l]);S.load.then(()=>{sum();if(page==='formPage'&&!asked)locate()});       // the address comes by itself too
 }
 let mine=null;
 const loaded=t=>mine?.t===t?mine.p:(mine={t,p:call({action:'load',token:t}).then(r=>r.ok?r.data:null).catch(()=>null)}).p;
@@ -445,7 +455,7 @@ $('go').onclick=async()=>{
   setTimeout(()=>$('manual').hidden=false,4000);       // a way on if Google's window never answers
 };
 
-/* ---------- current address: asked once, when the address box comes into view ---------- */
+/* ---------- current address: asked once, after Google's details are in; without Google, when the address box comes into view ---------- */
 let asked=false;
 const locMsg=m=>$('locMsg').textContent=m;
 /* OpenStreetMap turns the position into an address. Free, no key. The position is not saved. */
@@ -465,7 +475,7 @@ async function locate(){
       a=await placeName(g.coords.latitude,g.coords.longitude);
     }
     if($('address').value!==before||page!=='formPage'||$('submit').disabled)locMsg('');              // the friend typed meanwhile: keep their words
-    else if(a){$('address').value=a.slice(0,300);err('address','');keep();locMsg('This is where you are now. Not at home? Please change it, and add your house number.'+(DEMO?'':' Address © OpenStreetMap.'))}
+    else if(a){$('address').value=a.slice(0,300);err('address','');keep();sum();locMsg('This is where you are now. Not at home? Please change it, and add your house number.'+(DEMO?'':' Address © OpenStreetMap.'))}
     else locMsg('We couldn’t find the address. Please type it, or leave it empty.');
   }catch(e){locMsg(e&&e.code===1?'Location is not allowed. Please type your address, or leave it empty.':'We couldn’t find your location. Please type your address, or leave it empty.')}
 }

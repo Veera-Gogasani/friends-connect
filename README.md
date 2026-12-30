@@ -21,7 +21,7 @@ I lost many of my phone contacts. In a WhatsApp group, numbers without names don
 - ✍️ **Fill it in myself**: works without Google sign-in too.
 - ✅ **WhatsApp tick**, country-code picker with flags, and an optional second mobile.
 - 🎂 **Birthday is required**: the date they actually celebrate. Wedding day, pet name and address are optional.
-- 📍 **Address fills in automatically** from the current location, through OpenStreetMap, if the friend allows it. It can be edited before submitting.
+- 📍 **Address fills in automatically** from the current location, through OpenStreetMap, if the friend allows it, right after Google's details. It can be edited before submitting.
 - 🖼️ **Photo**: Google photo, selfie or gallery, with drag, zoom and rotate before saving.
 - 🙏 **Thank You screen** with a one-tap *Send this link to another friend* on WhatsApp.
 - ✏️ **Change my details** at any time with the same Google account. The form recognises the friend's earlier entry.
