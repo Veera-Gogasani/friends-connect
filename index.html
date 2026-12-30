@@ -59,13 +59,13 @@ svg{display:block}
 .art .lan img{transform:translate(-50%,-50%);filter:drop-shadow(0 0 14px #ff9a3c)}
 .lan{animation:rise 9s ease-in-out infinite alternate}.lan:nth-child(2n){animation-duration:12s;animation-delay:-5s}.lan:nth-child(3n){animation-duration:15s;animation-delay:-8s}
 @keyframes rise{from{transform:translateY(7px)}to{transform:translateY(-9px)}}
-#start .scene{height:clamp(200px,calc(100svh - 402px),520px)}
+#start .scene{height:clamp(170px,calc(100svh - 434px),520px)}
 #start h1,#thanks .in{text-shadow:0 2px 14px #0b1b4dcc}
 #start .scene .t{position:relative;padding:26px 20px 0;text-align:center}
 #start h1{font-size:clamp(23px,8.2vw,46px)}
 #start .wrap{padding-block:16px 24px;display:grid;gap:8px;text-align:center}
 #start .lead{font-size:17px;text-wrap:pretty}#start .hi{font-weight:600;font-size:18px}
-@media (max-width:345px){#start .lead{font-size:16px}#start .scene{height:172px}}#tip{white-space:nowrap;font-size:15px;font-weight:600;color:#3a4675}#startMsg.ok{color:var(--royal);font-weight:600}
+@media (max-width:345px){#start .lead{font-size:16px}#start .scene{height:126px}#told{font-size:13.5px;line-height:1.35}#start .wrap{gap:7px}}#tip{white-space:nowrap;font-size:15px;font-weight:600;color:#3a4675}#startMsg.ok{color:var(--royal);font-weight:600}
 #go{font-size:20px;min-height:58px;margin-top:6px}
 .note{font-size:14.5px;color:var(--soft)}
 .warn{color:var(--bad);font-size:15px}
@@ -77,6 +77,7 @@ svg{display:block}
     <p class="lead">I have lost some of my phone contacts, and unfortunately I can’t find everyone’s names in the WhatsApp group. I would love to reconnect with everyone. Please share your updated contact details so I can save them.</p>
     <p class="hi">It takes just 20 seconds!</p>
     <p id="startMsg" class="warn" role="alert" hidden></p>
+    <p class="note" id="told">When you continue, your name, email, photo, mobile number and birthday from Google are saved with <span class="own"></span>.</p>
     <p id="tip">☑️ Tick all boxes in Google’s screen</p>
     <button class="btn main" id="go" type="button">Continue</button>
     <button class="btn quiet" id="manual" type="button" hidden>Fill it in myself</button>
@@ -136,10 +137,10 @@ html{scroll-padding-bottom:130px}
   .grid{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start}.opt,#f-address{grid-column:1/-1}
   .grid .lw{min-height:0}.f .wa{min-height:28px;margin:0}
   #submit{width:min(100%,360px);margin:auto}#bar{margin:0 -32px -28px;padding:12px 32px 18px}
-  #thanks .in{max-width:620px}#nam{height:clamp(240px,calc(100svh - 455px),520px)}#thanks .scene .acts{width:min(100%,660px);grid-template-columns:1fr 1fr}#again{grid-column:1/-1}
+  #thanks .in{max-width:620px}#nam{height:clamp(240px,calc(100svh - 455px),520px)}#thanks .scene .acts{width:min(100%,660px);grid-template-columns:1fr 1fr}#again,#saved{grid-column:1/-1}
   dialog{margin:auto;border-radius:22px}
 }
-#locMsg{margin-top:4px}#locMsg:empty{display:none}
+
 </style>
 <main id="formPage" hidden>
   <header><div class="wrap"><h1 id="fTitle">Check and submit</h1><p id="fSub">Change anything that isn’t right.</p></div></header>
@@ -159,7 +160,7 @@ html{scroll-padding-bottom:130px}
     <div class="f" id="f-mobile2"><label for="mobile2">Second mobile <small>optional</small></label><div class="tel"><button type="button" class="cc" id="cc-mobile2"></button><input id="mobile2" name="tel2" type="tel" inputmode="tel" autocomplete="off" maxlength="22"></div><div class="err" role="alert"></div></div>
     <div class="f" id="f-pet"><label for="pet">Pet name <small>optional, what friends call you</small></label><input id="pet" autocomplete="nickname" maxlength="40"><div class="err" role="alert"></div></div>
     <div class="f" id="f-anniv"><span class="lab" id="l-anniv">Wedding day <small>optional</small></span><button type="button" class="pick empty" id="anniv" aria-labelledby="l-anniv anniv"></button><div class="err" role="alert"></div></div>
-    <div class="f" id="f-address"><label for="address">Address <small>optional</small></label><textarea id="address" autocomplete="street-address" maxlength="300" placeholder="House no., street, area, city, state, PIN code"></textarea><p class="note" id="locMsg" role="status"></p><div class="err" role="alert"></div></div>
+    <div class="f" id="f-address"><label for="address">Address <small>optional</small></label><textarea id="address" autocomplete="street-address" maxlength="300" placeholder="House no., street, area, city, state, PIN code"></textarea><div class="err" role="alert"></div></div>
     </div>
     <input id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
     <div id="bar"><p id="formMsg" class="warn" role="alert" hidden></p><p id="sum" role="status"></p>
@@ -180,12 +181,13 @@ html{scroll-padding-bottom:130px}
 #thanks .tick{width:76px;height:76px;border-radius:50%;background:var(--gold);display:grid;place-items:center;overflow:hidden}
 #thanks .tick img{width:100%;height:100%;object-fit:cover}
 #thanks .scene{padding-top:3.5vh}#thanks .in{gap:7px}#thanks .in .tick{width:58px;height:58px}#thanks .tick svg{width:32px}
-#nam{width:auto;height:clamp(200px,calc(100svh - 520px),440px);max-width:100%;object-fit:contain;margin:2px 0 -14px;filter:drop-shadow(0 0 1.5px #ffd9a0cc) drop-shadow(0 0 20px #ffb25a80);transform-origin:50% 100%}
+#nam{width:auto;height:clamp(200px,calc(100svh - 610px),440px);max-width:100%;object-fit:contain;margin:2px 0 -14px;filter:drop-shadow(0 0 1.5px #ffd9a0cc) drop-shadow(0 0 20px #ffb25a80);transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){#nam{animation:land 1.5s 1.2s cubic-bezier(.3,.6,.4,1) backwards}}
 @keyframes land{0%{opacity:0;transform:translate(-105vw,-70px) rotate(-16deg) scale(.85)}25%{opacity:1}62%{transform:translate(12px,0) rotate(3deg)}74%{transform:translate(0,0) scale(1.05,.94)}87%{transform:translate(0,-8px) scale(.99,1.02)}100%{transform:none}}
 #thanks .in p{position:relative}
 @media (max-height:760px) and (orientation:portrait){#thanks .in p{font-size:16px}#thanks .in .got{font-size:18px}#thanks .in .hey{font-size:21px}}
 #thanks .acts{position:relative;padding-top:14px;margin-top:auto;width:min(100%,400px);display:grid;gap:10px}
+#saved{font-size:15px;color:#dfe6fb}
 #thanks .gold{background:var(--gold);color:var(--navy)}
 #thanks .clear{color:#fff;border:1.5px solid #ffffffa0;background:#0b1b4dcc;line-height:1.25}#blog small{display:block;font-weight:500;font-size:min(14.5px,3.9vw);color:#ffd878}
 #again{min-height:44px;color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -199,7 +201,7 @@ html{scroll-padding-bottom:130px}
       <p class="hey" id="tName"></p>
       <p class="got">Your details have been successfully received!</p>
       <p>Thank you for taking a moment to share your contact details. Looking forward to staying connected and keeping in touch!</p></div>
-    <div class="acts"><a class="btn gold" id="wa" target="_blank" rel="noopener">Send this link to another friend</a><a class="btn clear" id="blog" href="https://veeranjaneyulugogasani.blogspot.com/" target="_blank" rel="noopener"><span>Visit my blog<small>veeranjaneyulugogasani.blogspot.com</small></span></a><button id="again" type="button">Change my details</button></div>
+    <div class="acts"><button class="btn gold" id="addAddr" type="button">📍 Add my address</button><a class="btn clear" id="wa" target="_blank" rel="noopener">Send this link to another friend</a><a class="btn clear" id="blog" href="https://veeranjaneyulugogasani.blogspot.com/" target="_blank" rel="noopener"><span>Visit my blog<small>veeranjaneyulugogasani.blogspot.com</small></span></a><p id="saved" role="status" hidden></p><button id="again" type="button">Change my details</button></div>
   </div>
 </main>
 
@@ -221,6 +223,7 @@ dialog>p{padding:0 18px 10px;color:var(--soft);font-size:15.5px}
 .cells b{font-size:13.5px;text-align:center;color:var(--soft);font-weight:500}
 .y{grid-template-columns:1fr;gap:0;scroll-snap-type:y proximity}.y button{min-height:50px;font-size:21px;scroll-snap-align:center;border-bottom:1px solid #edf0f8}.y button.on{font-size:24px}.m{grid-template-columns:repeat(3,1fr)}.m button{min-height:66px}.d{grid-template-columns:repeat(7,1fr);gap:3px}.d button{min-height:44px}
 #crop{width:min(300px,76vw,46vh);height:auto;aspect-ratio:1;border-radius:50%;margin:4px auto 10px;touch-action:none;cursor:grab;background:#dfe6fb;display:block}#zl{display:flex;gap:12px;align-items:center;padding:0 18px 14px;font-weight:600}#zl input{flex:1;height:44px;accent-color:var(--royal)}
+#adText{margin:0 18px 14px;min-height:112px;border:1.5px solid #c3cce6;border-radius:12px;padding:12px 14px;font:inherit;background:#f8faff;color:var(--ink)}
 .foot{display:flex;gap:10px;padding:0 18px 18px}
 </style>
 <dialog id="ccDlg" aria-labelledby="ch"><h2 id="ch">Country code</h2><div class="opts" id="ccs"></div></dialog>
@@ -232,6 +235,7 @@ dialog>p{padding:0 18px 10px;color:var(--soft);font-size:15.5px}
   <button class="btn quiet" type="button" id="pNone">No photo</button>
   <button class="btn" type="button" id="pClose">Close</button></div>
   <input type="file" id="fSelfie" accept="image/*" capture="user" hidden><input type="file" id="fGallery" accept="image/jpeg,image/png,image/webp" hidden></dialog>
+<dialog id="addrDlg" aria-labelledby="adh"><h2 id="adh">Your address</h2><p id="adMsg" role="status"></p><textarea id="adText" maxlength="300" aria-labelledby="adh" placeholder="House no., street, area, city, state, PIN code"></textarea><div class="foot"><button class="btn quiet" type="button" id="adNo">Cancel</button><button class="btn main" type="button" id="adOk">Save address</button></div></dialog>
 <dialog id="cropDlg" aria-labelledby="cph"><h2 id="cph">Adjust your photo</h2><p>Drag to move. Use the slider to zoom.</p><canvas id="crop" width="480" height="480" aria-label="Photo preview"></canvas><label id="zl" for="zoom">Zoom<input type="range" id="zoom" min="1" max="4" step="0.01" value="1"></label><div class="foot"><button class="btn quiet" type="button" id="rot">Rotate</button><button class="btn quiet" type="button" id="cropNo">Cancel</button><button class="btn main" type="button" id="cropOk">Use photo</button></div></dialog>
 
 <script>
@@ -378,26 +382,30 @@ TEXT.forEach(k=>{
 
 /* ---------- Google sign-in ---------- */
 /* may: what the friend allowed in Google's window. more: the token from the second tap, when there was one. */
-function signedIn(c,token,may={},more=token){
-  if(page!=='start')return;
+async function signedIn(c,token,may={},more=token){
+  if(page!=='start'||busy)return;
   half=null;S.token=token;S.gPic=c.picture||'';if(S.gPic&&!S.photo)S.photo='google';
-  $('startMsg').hidden=true;$('fTitle').textContent='Hi '+(c.given_name||c.name||'friend');$('fSub').textContent='Your name, email and photo are filled in. Check them, add the rest and submit.';
-  fill({name:c.name,email:c.email});show('formPage');keep();
-  if(DEMO)return tell(fillGoogle(SAMPLE),{phone:1,dob:1});
-  say(may.phone?'Getting your mobile number from Google…':'');
-  let auto=null,back=false;
-  const g=people(more).then(o=>{if(back&&$('mobile').value&&S.dob)return say('');auto=fillGoogle(o);tell(auto,may)})
-    .catch(()=>say(may.phone&&!$('mobile').value?'Google didn’t send your mobile number, so please fill it in below.':''));
-  const l=loaded(token).then(d=>{if(!d||page!=='formPage')return;back=true;
-    // the friend's own saved details win over Google's, unless something was typed meanwhile
-    if($('name').value===c.name&&d.name)$('name').value=d.name;if($('email').value===c.email&&d.email)$('email').value=d.email;
-    for(const k of ['mobile','mobile2','pet'])if(auto?.set[k]&&$(k).value===auto.set[k]&&d[k])$(k).value='';
-    if(auto?.set.dob&&S.dob===auto.set.dob&&d.dob)S.dob='';
-    fill(d);$('gMsg').textContent='';$('fSub').textContent='Welcome back. Your saved details are here to update.'});
-  S.load=Promise.all([g,l]);S.load.then(()=>{sum();if(page==='formPage'&&!asked)locate()});       // the address comes by itself too
+  wait('Getting your details…');
+  const typed=!!($('mobile').value.trim()||S.dob);          // came back with a half-filled form
+  const [o,old]=await Promise.all(DEMO?[SAMPLE,null]:[people(more).catch(()=>null),loaded(token)]);
+  if(old)fill(old);                                          // the friend's own saved details win over Google's
+  fill({name:c.name,email:c.email});
+  const got=o?fillGoogle(o):null,all=data(),d={name:all.name,email:all.email,mobile:all.mobile,dob:all.dob,pet:'',mobile2:'',anniv:'',address:'',whatsapp:''};
+  if(old===null&&!typed&&!Object.keys(check(d,today())).length){
+    wait('Saving your details…');
+    try{const r=await send(d);if(r.ok){wait('');S.saved=d;return done(true)}}catch(e){}
+    msg('Your details are not saved yet. Please tap Review & Submit.');
+  }
+  wait('');$('startMsg').hidden=true;
+  $('fTitle').textContent='Hi '+(c.given_name||c.name||'friend');
+  $('fSub').textContent=old?'Welcome back. Your saved details are here to update.':'Almost done. Please add what is missing and submit.';
+  if(!old)got?tell(got,may):say(may.phone&&!$('mobile').value?'Google didn’t send your mobile number, so please fill it in below.':'');
+  show('formPage');keep();
 }
+let busy=false;
+function wait(t){busy=!!t;const b=$('go');b.disabled=busy;b.textContent=t||'Continue';if(busy){$('manual').hidden=true;$('startMsg').hidden=true}}
 let mine=null;
-const loaded=t=>mine?.t===t?mine.p:(mine={t,p:call({action:'load',token:t}).then(r=>r.ok?r.data:null).catch(()=>null)}).p;
+const loaded=t=>mine?.t===t?mine.p:(mine={t,p:call({action:'load',token:t}).then(r=>r.ok?r.data||null:undefined).catch(()=>undefined)}).p;      // null: not saved before. undefined: could not find out
 /* Birthday, mobile and nickname live in the Google profile. The friend allows it in Google's window after tapping Continue.
    If they don't allow it, only what they made public is filled. A Google account has no wedding day. */
 async function people(token){
@@ -452,35 +460,40 @@ $('go').onclick=async()=>{
   for(let i=0;i<30&&!tokens&&!gFail;i++)await new Promise(r=>setTimeout(r,100));
   b.disabled=false;if(!tokens)return byHand(NOGOOGLE);
   tokens.requestAccessToken(half?{scope:PHONE,login_hint:half.c.email,prompt:''}:{prompt:''});      // '': no account list when the phone has one Google account
-  setTimeout(()=>$('manual').hidden=false,4000);       // a way on if Google's window never answers
+  setTimeout(()=>{if(!busy)$('manual').hidden=false},4000);       // a way on if Google's window never answers
 };
 
-/* ---------- current address: asked once, after Google's details are in; without Google, when the address box comes into view ---------- */
-let asked=false;
-const locMsg=m=>$('locMsg').textContent=m;
+/* ---------- address: only when the friend taps the button on the Thank-you screen ---------- */
 /* OpenStreetMap turns the position into an address. Free, no key. The position is not saved. */
 async function placeName(lat,lng){
   const r=await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lng}`);if(!r.ok)return '';
   const a=(await r.json()).address||{},l=[a.house_number,a.road,a.neighbourhood||a.suburb||a.quarter,a.village||a.town||a.city,a.state_district||a.county,[a.state,a.postcode].filter(Boolean).join(' '),a.country_code==='in'?'':a.country].filter(Boolean);
   return l.filter((x,i)=>l.indexOf(x)===i).join(', ');
 }
-async function locate(){
-  asked=true;await S.load;if($('address').value)return;   // a returning friend's saved address stays
-  locMsg('Finding your address…');const before=$('address').value;
+$('addAddr').onclick=async()=>{
+  const t=$('adText'),m=$('adMsg');t.value='';m.textContent='Finding your address…';$('addrDlg').showModal();
   try{
-    let a='';
-    if(DEMO){await new Promise(r=>setTimeout(r,500));a='Sample: 5-10-12, Main Road, Arundelpet, Guntur, Andhra Pradesh 522002'}
-    else{
+    let a='Sample: 5-10-12, Main Road, Arundelpet, Guntur, Andhra Pradesh 522002';
+    if(!DEMO){
       const g=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000,maximumAge:60000}):no({}));
       a=await placeName(g.coords.latitude,g.coords.longitude);
     }
-    if($('address').value!==before||page!=='formPage'||$('submit').disabled)locMsg('');              // the friend typed meanwhile: keep their words
-    else if(a){$('address').value=a.slice(0,300);err('address','');keep();sum();locMsg('This is where you are now. Not at home? Please change it, and add your house number.'+(DEMO?'':' Address © OpenStreetMap.'))}
-    else locMsg('We couldn’t find the address. Please type it, or leave it empty.');
-  }catch(e){locMsg(e&&e.code===1?'Location is not allowed. Please type your address, or leave it empty.':'We couldn’t find your location. Please type your address, or leave it empty.')}
-}
-const seen=new IntersectionObserver(e=>{if(e[0].isIntersecting&&page==='formPage'&&!asked)locate()},{threshold:.6});
-seen.observe($('address'));
+    if(t.value)m.textContent='';                             // typed meanwhile: keep their words
+    else if(a){t.value=a.slice(0,300);m.textContent='This is where you are now. Not at home? Please change it, and add your house number.'+(DEMO?'':' Address © OpenStreetMap.')}
+    else m.textContent='We couldn’t find the address. Please type it.';
+  }catch(e){m.textContent=e&&e.code===1?'Location is not allowed. Please type your address.':'We couldn’t find your location. Please type your address.'}
+};
+$('adNo').onclick=()=>$('addrDlg').close();
+$('adOk').onclick=async()=>{
+  const a=$('adText').value.trim(),m=$('adMsg'),b=$('adOk');if(!a){m.textContent='Please type your address.';return}
+  b.disabled=true;b.textContent='Saving…';const d={...S.saved,address:a};
+  try{
+    const r=await send(d);
+    if(r.ok){S.saved=d;$('address').value=a;$('addrDlg').close();$('addAddr').hidden=true;$('saved').textContent='Your address is saved.';$('saved').hidden=false}
+    else m.textContent=r.code==='signin'?'This took a while. Please close this, tap Change my details and submit your address there.':'The address was not saved. Please try again in a minute.';
+  }catch(e){m.textContent='No reply from the server. Check your internet and try again.'}
+  b.disabled=false;b.textContent='Save address';
+};
 
 /* ---------- date picker: year, month, day ---------- */
 let D={};
@@ -552,19 +565,25 @@ async function call(b){
 }
 function msg(m){$('formMsg').textContent=m;$('formMsg').hidden=!m}
 function showErrs(e){allIn();ORDER.forEach(k=>err(k,e[k]));const k=ORDER.find(k=>e[k]);if(k){$(k).focus({preventScroll:true});$('f-'+k).scrollIntoView({block:'center'})}return !!k}
+function send(d){
+  S.id=S.id||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>p2(x.toString(16))).join('');
+  return DEMO?new Promise(r=>setTimeout(()=>r({ok:true}),500)):call({action:'submit',id:S.id,token:S.token,trap:$('hp').value,data:d,photo:S.pick?S.photo:'auto',photoData:S.pick&&S.photo==='upload'?S.photoData:''});
+}
 $('form').onsubmit=async ev=>{
   ev.preventDefault();msg('');const d=data();if(showErrs(check(d,today())))return;
-  const b=$('submit');b.disabled=true;b.textContent='Sending…';S.id=S.id||Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>p2(x.toString(16))).join('');
+  const b=$('submit');b.disabled=true;b.textContent='Sending…';
   try{
-    const r=DEMO?await new Promise(r=>setTimeout(()=>r({ok:true}),500)):await call({action:'submit',id:S.id,token:S.token,trap:$('hp').value,data:d,photo:S.pick?S.photo:'auto',photoData:S.pick&&S.photo==='upload'?S.photoData:''});
-    if(r.ok){done();if(!DEMO)call({action:'tidy'}).catch(()=>{})}
+    const r=await send(d);
+    if(r.ok){S.saved=d;done()}
     else if(r.errors)showErrs(r.errors)
     else if(r.code==='signin'){S.token='';show('start');startMsg('This took a while, so please tap Continue once more. Your details are still here.')}
     else msg('Your details were not saved. Please try again in a minute.');
   }catch(e){msg('No reply from the server. Check your internet and tap Review & Submit again. Your details are still here.')}
   b.disabled=false;b.textContent='Review & Submit';
 };
-function done(){
+function done(auto){
+  if(!DEMO)call({action:'tidy'}).catch(()=>{});
+  $('addAddr').hidden=!!S.saved.address;const t=$('saved');t.hidden=!auto;t.textContent=auto?'Saved: '+$('mobile').value+', birthday '+dmy(S.dob)+'. Not right? Please change it.':'';
   S.pick=false;try{sessionStorage.removeItem('fc')}catch(e){}
   const w=$('name').value.trim().split(/\s+/);$('tName').textContent=(w.find(x=>/^\p{L}[\p{L}\p{M}'’-]+$/u.test(x))||w[0])+',';   // skips initials such as "G."
   const src=S.photo==='upload'?S.photoData:S.photo==='google'?S.gPic:'';if(src){const i=new Image();i.referrerPolicy='no-referrer';i.alt='';i.onload=()=>$('tick').replaceChildren(i);i.src=src}

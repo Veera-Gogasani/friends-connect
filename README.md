@@ -17,11 +17,11 @@ I lost many of my phone contacts. In a WhatsApp group, numbers without names don
 ## Features
 
 **For friends (the form)**
-- ⚡ **Continue with Google** fills in name, email and photo. With permission, it also reads the birthday, mobile number and nickname once.
+- ⚡ **One tap**: Continue with Google reads name, email, photo, mobile number and birthday. If nothing is missing, they are saved straight away, as the first screen says. If something is missing, the full form opens.
 - ✍️ **Fill it in myself**: works without Google sign-in too.
 - ✅ **WhatsApp tick**, country-code picker with flags, and an optional second mobile.
 - 🎂 **Birthday is required**: the date they actually celebrate. Wedding day, pet name and address are optional.
-- 📍 **Address fills in automatically** from the current location, through OpenStreetMap, if the friend allows it, right after Google's details. It can be edited before submitting.
+- 📍 **Add my address** on the Thank-you screen finds the current location through OpenStreetMap, if the friend allows it. It can be edited and is saved only with **Save address**.
 - 🖼️ **Photo**: Google photo, selfie or gallery, with drag, zoom and rotate before saving.
 - 🙏 **Thank You screen** with a one-tap *Send this link to another friend* on WhatsApp.
 - ✏️ **Change my details** at any time with the same Google account. The form recognises the friend's earlier entry.
@@ -41,7 +41,7 @@ I lost many of my phone contacts. In a WhatsApp group, numbers without names don
 ## How to use
 
 1. Share **https://veera-gogasani.github.io/friends-connect/** in your WhatsApp group.
-2. Friends tap **Continue**, sign in with Google (or fill it in themselves), check the details and tap **Review & Submit**.
+2. Friends tap **Continue** and allow Google. Complete details are saved at once. Otherwise they fill in what is missing and tap **Review & Submit**.
 3. Open `admin.html` with the owner's Google account to see the list, upcoming birthdays and the downloads.
 
 ## How it works
@@ -76,7 +76,7 @@ Leave `GOOGLE_CLIENT_ID` and `SAVE_URL` empty to try the page as a **preview wit
 
 ## Privacy
 
-Only what a friend sees and submits in the form is collected. It is used only for the owner's own contact list, and friends can correct their details or ask for them to be deleted. Full notice: [privacy.html](https://veera-gogasani.github.io/friends-connect/privacy.html).
+Only the details named on the first screen, and anything the friend adds, are collected. It is used only for the owner's own contact list, and friends can correct their details or ask for them to be deleted. Full notice: [privacy.html](https://veera-gogasani.github.io/friends-connect/privacy.html).
 
 ## Tech
 
