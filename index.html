@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#0b1b4d">
 <meta name="robots" content="noindex">
 <meta property="og:title" content="Friends Connect – share your number with Veera">
-<meta property="og:description" content="Takes about 20 seconds. Only Veera sees your details.">
+<meta property="og:description" content="Takes about 10 seconds. Only Veera sees your details.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://veera-gogasani.github.io/friends-connect/">
 <meta property="og:image" content="https://veera-gogasani.github.io/friends-connect/preview.jpg">
@@ -65,7 +65,7 @@ svg{display:block}
 #start h1{font-size:clamp(23px,8.2vw,46px)}
 #start .wrap{padding-block:16px 24px;display:grid;gap:8px;text-align:center}
 #start .lead{font-size:17px;text-wrap:pretty}#start .hi{font-weight:600;font-size:18px}
-@media (max-width:345px){#start .lead{font-size:16px}#start .scene{height:126px}#told{font-size:13.5px;line-height:1.35}#start .wrap{gap:7px}}#tip{white-space:nowrap;font-size:15px;font-weight:600;color:#3a4675}#startMsg.ok{color:var(--royal);font-weight:600}
+@media (max-width:345px){#start #told{font-size:13.5px}#start .lead{font-size:16px}#start .scene{height:126px}#start .wrap{gap:7px}}#told{font-size:15px;line-height:1.45;color:#3a4675;text-wrap:balance}#tip{font-weight:600}#startMsg.ok{color:var(--royal);font-weight:600}
 #go{font-size:20px;min-height:58px;margin-top:6px}
 .note{font-size:14.5px;color:var(--soft)}
 .warn{color:var(--bad);font-size:15px}
@@ -75,10 +75,9 @@ svg{display:block}
   <div class="wrap">
     <p class="hi">Hi, this is <span class="own"></span>!</p>
     <p class="lead">I have lost some of my phone contacts, and unfortunately I can’t find everyone’s names in the WhatsApp group. I would love to reconnect with everyone. Please share your updated contact details so I can save them.</p>
-    <p class="hi">It takes just 20 seconds!</p>
+    <p class="hi">It takes just 10 seconds!</p>
     <p id="startMsg" class="warn" role="alert" hidden></p>
-    <p class="note" id="told">When you continue, your name, email, photo, mobile number and birthday from Google are saved with <span class="own"></span>.</p>
-    <p id="tip">☑️ Tick all boxes in Google’s screen</p>
+    <p id="told"><b id="tip">☑️ Tick all boxes in Google’s screen.</b> Your name, email, photo, mobile and birthday will be saved with <span class="own"></span>.</p>
     <button class="btn main" id="go" type="button">Continue</button>
     <button class="btn quiet" id="manual" type="button" hidden>Fill it in myself</button>
   </div>

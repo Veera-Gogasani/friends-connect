@@ -12,7 +12,7 @@ A simple, mobile-friendly form to **collect friends' contact details again**: na
 
 ## Why I built it
 
-I lost many of my phone contacts. In a WhatsApp group, numbers without names don't tell you who is who. Instead of asking everyone one by one, I built a form that friends can finish in about **20 seconds**. Google fills in most of the details for them, and everything lands in one clean list I can save to my phone and use to wish people on their special days.
+I lost many of my phone contacts. In a WhatsApp group, numbers without names don't tell you who is who. Instead of asking everyone one by one, I built a form that friends can finish in about **10 seconds**. Google fills in most of the details for them, and everything lands in one clean list I can save to my phone and use to wish people on their special days.
 
 ## Features
 
