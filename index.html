@@ -115,7 +115,7 @@ svg{display:block}
 #formPage{background:#eef2fc;min-height:100vh;min-height:100svh}
 #bar{position:sticky;bottom:0;z-index:3;margin:0 -18px -20px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line);border-radius:18px 18px 24px 24px;box-shadow:0 -8px 24px #0b1b4d1a}
 #form:has(input:focus,textarea:focus) #bar{position:static}
-#sum{font-size:15px;font-weight:600;color:#14733c;text-align:center;margin-bottom:8px}#sum.miss{color:#3a4675}#sum:empty{display:none}
+#sum{font-size:15px;font-weight:600;color:#3a4675;text-align:center;margin-bottom:8px}#sum:empty{display:none}
 html{scroll-padding-bottom:130px}
 #formPage header{background:linear-gradient(#0b1b4dd9,#0b1b4df2),#0b1b4d url(sky.jpg) center 30%/cover;border-bottom:3px solid var(--gold);padding:24px 0 62px}
 #formPage h1{font-size:31px}
@@ -344,11 +344,11 @@ for(const k in CC){
     $('ccDlg').showModal();
   };
 }
-/* one line above the button: what is still missing, or that everything is in */
+/* one line above the button: what is still missing. Empty when nothing is */
 function sum(){
   const m=[!$('name').value.trim()&&'name',!$('mobile').value.trim()&&'mobile number',!S.dob&&'birthday',!$('email').value.trim()&&'email'].filter(Boolean),e=$('sum');
-  const t=m.length?'Still needed: '+m.join(', '):$('address').value.trim()?'All filled, with your address. Please check once.':'All filled. Please check once.';
-  if(e.textContent!==t)e.textContent=t;e.classList.toggle('miss',!!m.length);
+  const t=m.length?'Still needed: '+m.join(', '):'';
+  if(e.textContent!==t)e.textContent=t;
 }
 function keep(){sum();try{sessionStorage.fc=JSON.stringify({page,d:data()})}catch(e){}}
 function fill(d,force){
